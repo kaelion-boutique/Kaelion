@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kaëlion - Boutique Premium en Ligne</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .product-card { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .product-card:hover { transform: translateY(-5px); box-shadow: 0 20px 40px rgba(0,0,0,0.1); }
+        .category-card { transition: all 0.3s ease; }
+        .category-card:hover { transform: scale(1.05); }
+        .admin-panel { display: none; }
+        .stats-card { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .payment-method { transition: all 0.3s ease; }
+        .payment-method:hover { transform: scale(1.05); }
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); }
+        .modal-content { background-color: white; margin: 5% auto; padding: 20px; border-radius: 10px; width: 90%; max-width: 800px; max-height: 80vh; overflow-y: auto; }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center justify-between py-4">
+                <div class="flex items-center space-x-4">
+                    <h1 class="text-2xl font-bold gradient-bg bg-clip-text text-transparent">Kaëlion</h1>
+                </div>
+                
+                <nav class="hidden md:flex space-x-8">
+                    <a href="#accueil" class="nav-link text-gray-700 hover:text-purple-600 transition" data-fr="Accueil" data-en="Home">Accueil</a>
+                    <a href="#produits" class="nav-link text-gray-700 hover:text-purple-600 transition" data-fr="Produits" data-en="Products">Produits</a>
+                    <a href="#livres" class="nav-link text-gray-700 hover:text-purple-600 transition" data-fr="Mes Livres" data-en="My Books">Mes Livres</a>
+                    <a href="#stats" class="nav-link text-gray-700 hover:text-purple-600 transition" data-fr="Statistiques" data-en="Statistics">Statistiques</a>
+                    <a href="#contact" class="nav-link text-gray-700 hover:text-purple-600 transition" data-fr="Contact" data-en="Contact">Contact</a>
+                </nav>
+                
+                <div class="flex items-center space-x-4">
+                    <!-- Language Selector -->
+                    <select id="language-selector" onchange="changeLanguage()" class="bg-transparent border border-gray-300 rounded px-2 py-1 text-sm">
+                        <option value="fr">🇫🇷 FR</option>
+                        <option value="en">🇺🇸 EN</option>
+                    </select>
+                    
+                    <!-- Admin Button -->
+                    <button onclick="toggleAdmin()" class="p-2 text-gray-700 hover:text-purple-600 transition" title="Administration">
+                        <i class="fas fa-cog text-xl"></i>
+                    </button>
+                    
+                    <button onclick="toggleCart()" class="relative p-2 text-gray-700 hover:text-purple-600 transition">
+                        <i class="fas fa-shopping-cart text-xl"></i>
+                        <span id="cart-count" class="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs">0</span>
+                    </button>
+                    <button class="md:hidden" onclick="toggleMobileMenu()">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t">
+            <div class="px-4 py-2 space-y-2">
+                <a href="#accueil" class="block py-2 text-gray-700">Accueil</a>
+                <a href="#produits" class="block py-2 text-gray-700">Produits</a>
+                <a href="#livres" class="block py-2 text-gray-700">Mes Livres</a>
+                <a href="#stats" class="block py-2 text-gray-700">Statistiques</a>
+                <a href="#contact" class="block py-2 text-gray-700">Contact</a>
+            </div>
+        </div>
+        
+        <!-- Admin Panel -->
+        <div id="admin-panel" class="admin-panel bg-gray-800 text-white">
+            <div class="container mx-auto px-4 py-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-lg font-semibold">🔧 Panneau d'Administration</h3>
+                    <div class="flex space-x-4">
+                        <button onclick="openModal('product-modal')" class="bg-green-600 px-4 py-2 rounded hover:bg-green-700 transition">
+                            <i class="fas fa-plus mr-2"></i>Ajouter Produit
+                        </button>
+                        <button onclick="openModal('supplier-modal')" class="bg-blue-600 px-4 py-2 rounded hover:bg-blue-700 transition">
+                            <i class="fas fa-truck mr-2"></i>Fournisseurs
+                        </button>
+                        <button onclick="openModal('social-modal')" class="bg-purple-600 px-4 py-2 rounded hover:bg-purple-700 transition">
+                            <i class="fas fa-share-alt mr-2"></i>Réseaux Sociaux
+                        </button>
+                        <button onclick="toggleAdmin()" class="bg-red-600 px-4 py-2 rounded hover:bg-red-700 transition">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="accueil" class="gradient-bg text-white py-20">
+        <div class="container mx-auto px-4 text-center">
+            <h2 class="text-5xl font-bold mb-6">Découvrez l'Excellence</h2>
+            <p class="text-xl mb-8 max-w-2xl mx-auto">Votre destination premium pour les produits de santé, fitness, beauté et bien-être. Transformez votre vie avec nos sélections d'experts.</p>
+            <button onclick="scrollToSection('produits')" class="bg-white text-purple-600 px-8 py-3 rounded-full font-semibold hover:bg-gray-100 transition">
+                Découvrir nos produits
+            </button>
+        </div>
+    </section>
+
+    <!-- Categories -->
+    <section class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <h3 class="text-3xl font-bold text-center mb-12 text-gray-800" data-fr="Nos Rayons Premium" data-en="Our Premium Departments">Nos Rayons Premium</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="category-card bg-gradient-to-br from-pink-400 to-red-400 p-6 rounded-xl text-white cursor-pointer" onclick="showCategoryDetails('sante')">
+                    <i class="fas fa-heartbeat text-4xl mb-4"></i>
+                    <h4 class="font-bold text-lg mb-2">Santé & Bien-être</h4>
+                    <p class="text-sm text-white/80 mb-3">Compléments premium pour votre vitalité</p>
+                    <div class="text-xs">
+                        <span class="bg-white/20 px-2 py-1 rounded-full mr-1">Vitamines</span>
+                        <span class="bg-white/20 px-2 py-1 rounded-full mr-1">Minéraux</span>
+                        <span class="bg-white/20 px-2 py-1 rounded-full">Bio</span>
+                    </div>
+                </div>
+                
+                <div class="category-card bg-gradient-to-br from-green-400 to-blue-400 p-6 rounded-xl text-white cursor-pointer" onclick="showCategoryDetails('fitness')">
+                    <i class="fas fa-dumbbell text-4xl mb-4"></i>
+                    <h4 class="font-bold text-lg mb-2">Fitness & Sport</h4>
+                    <p class="text-sm text-white/80 mb-3">Performance et récupération optimales</p>
+                    <div class="text-xs">
+                        <span class="bg-white/20 px-2 py-1 rounded-full mr-1">Protéines</span>
+                        <span class="bg-white/20 px-2 py-1 rounded-full mr-1">BCAA</span>
+                        <span class="bg-white/20 px-2 py-1 rounded-full">Créatine</span>
+                    </div>
+                </div>
+                
+                <div class="category-card bg-gradient-to-br from-purple-400 to-pink-400 p-6 rounded-xl text-white cursor-pointer" onclick="showCategoryDetails('beaute')">
+                    <i class="fas fa-spa text-4xl mb-4"></i>
+                    <h4 class="font-bold text-lg mb-2">Beauté & Cosmétique</h4>
+                    <p class="text-sm text-white/80 mb-3">Soins luxueux pour votre éclat</p>
+                    <div class="text-xs">
+                        <span class="bg-white/20 px-2 py-1 rounded-full mr-1">Anti-âge</span>
+                        <span class="bg-white/20 px-2 py-1 rounded-full mr-1">Naturel</span>
+                        <span class="bg-white/20 px-2 py-1 rounded-full">Premium</span>
+                    </div>
+                </div>
+                
+                <div class="category-card bg-gradient-to-br from-yellow-400 to-orange-400 p-6 rounded-xl text-white cursor-pointer" onclick="showCategoryDetails('spiritualite')">
+                    <i class="fas fa-om text-4xl mb-4"></i>
+                    <h4 class="font-bold text-lg mb-2">Spiritualité & Méditation</h4>
+                    <p class="text-sm text-white/80 mb-3">Équilibre intérieur et sérénité</p>
+                    <div class="text-xs">
+                        <span class="bg-white/20 px-2 py-1 rounded-full mr-1">Encens</span>
+                        <span class="bg-white/20 px-2 py-1 rounded-full mr-1">Cristaux</span>
+                        <span class="bg-white/20 px-2 py-1 rounded-full">Huiles</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Statistics Section -->
+    <section id="stats" class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <h3 class="text-3xl font-bold text-center mb-12 text-gray-800" data-fr="Tableau de Bord" data-en="Dashboard">Tableau de Bord</h3>
+            
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+                <div class="stats-card text-white p-6 rounded-xl">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-white/80 text-sm">Ventes Aujourd'hui</p>
+                            <p class="text-2xl font-bold" id="daily-sales">€2,847</p>
+                        </div>
+                        <i class="fas fa-euro-sign text-3xl text-white/60"></i>
+                    </div>
+                </div>
+                
+                <div class="bg-gradient-to-br from-green-400 to-blue-500 text-white p-6 rounded-xl">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-white/80 text-sm">Visiteurs Aujourd'hui</p>
+                            <p class="text-2xl font-bold" id="daily-visitors">1,247</p>
+                        </div>
+                        <i class="fas fa-users text-3xl text-white/60"></i>
+                    </div>
+                </div>
+                
+                <div class="bg-gradient-to-br from-yellow-400 to-orange-500 text-white p-6 rounded-xl">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-white/80 text-sm">Commandes</p>
+                            <p class="text-2xl font-bold" id="orders-count">89</p>
+                        </div>
+                        <i class="fas fa-shopping-bag text-3xl text-white/60"></i>
+                    </div>
+                </div>
+                
+                <div class="bg-gradient-to-br from-purple-400 to-pink-500 text-white p-6 rounded-xl">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-white/80 text-sm">Taux de Conversion</p>
+                            <p class="text-2xl font-bold" id="conversion-rate">7.2%</p>
+                        </div>
+                        <i class="fas fa-chart-line text-3xl text-white/60"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Charts -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+                <div class="bg-white p-6 rounded-xl shadow-lg">
+                    <h4 class="text-xl font-bold mb-4">Ventes des 7 derniers jours</h4>
+                    <canvas id="salesChart" width="400" height="200"></canvas>
+                </div>
+                
+                <div class="bg-white p-6 rounded-xl shadow-lg">
+                    <h4 class="text-xl font-bold mb-4">Prévisions de ventes</h4>
+                    <canvas id="forecastChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+            
+            <!-- Accounting Section -->
+            <div class="bg-white p-6 rounded-xl shadow-lg">
+                <h4 class="text-xl font-bold mb-6">Comptabilité Automatique</h4>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="text-center">
+                        <p class="text-gray-600">Chiffre d'Affaires</p>
+                        <p class="text-2xl font-bold text-green-600" id="revenue">€15,847</p>
+                    </div>
+                    <div class="text-center">
+                        <p class="text-gray-600">Coûts</p>
+                        <p class="text-2xl font-bold text-red-600" id="costs">€8,234</p>
+                    </div>
+                    <div class="text-center">
+                        <p class="text-gray-600">Bénéfice Net</p>
+                        <p class="text-2xl font-bold text-blue-600" id="profit">€7,613</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Products Section -->
+    <section id="produits" class="py-16 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <h3 class="text-3xl font-bold text-center mb-12 text-gray-800">Produits Recommandés</h3>
+            
+            <div class="flex justify-center mb-8">
+                <div class="flex space-x-2 bg-white rounded-full p-1">
+                    <button onclick="filterProducts('tous')" class="filter-btn active px-6 py-2 rounded-full">Tous</button>
+                    <button onclick="filterProducts('sante')" class="filter-btn px-6 py-2 rounded-full">Santé</button>
+                    <button onclick="filterProducts('fitness')" class="filter-btn px-6 py-2 rounded-full">Fitness</button>
+                    <button onclick="filterProducts('beaute')" class="filter-btn px-6 py-2 rounded-full">Beauté</button>
+                    <button onclick="filterProducts('spiritualite')" class="filter-btn px-6 py-2 rounded-full">Spiritualité</button>
+                </div>
+            </div>
+            
+            <div id="products-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <!-- Products will be dynamically loaded here -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Books Section -->
+    <section id="livres" class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <h3 class="text-3xl font-bold text-center mb-12 text-gray-800">Mes Livres</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="product-card bg-white rounded-xl shadow-lg overflow-hidden">
+                    <div class="h-64 bg-gradient-to-br from-blue-400 to-purple-500 flex items-center justify-center">
+                        <i class="fas fa-book text-6xl text-white"></i>
+                    </div>
+                    <div class="p-6">
+                        <h4 class="text-xl font-bold mb-2">Guide du Bien-être</h4>
+                        <p class="text-gray-600 mb-4">Découvrez les secrets d'une vie équilibrée et épanouie.</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-2xl font-bold text-purple-600">29,99€</span>
+                            <button onclick="addToCart('livre1', 'Guide du Bien-être', 29.99)" class="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 transition">
+                                Acheter
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="product-card bg-white rounded-xl shadow-lg overflow-hidden">
+                    <div class="h-64 bg-gradient-to-br from-green-400 to-teal-500 flex items-center justify-center">
+                        <i class="fas fa-book text-6xl text-white"></i>
+                    </div>
+                    <div class="p-6">
+                        <h4 class="text-xl font-bold mb-2">Transformation Fitness</h4>
+                        <p class="text-gray-600 mb-4">Votre programme complet pour une transformation physique.</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-2xl font-bold text-purple-600">34,99€</span>
+                            <button onclick="addToCart('livre2', 'Transformation Fitness', 34.99)" class="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 transition">
+                                Acheter
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="product-card bg-white rounded-xl shadow-lg overflow-hidden">
+                    <div class="h-64 bg-gradient-to-br from-pink-400 to-red-500 flex items-center justify-center">
+                        <i class="fas fa-book text-6xl text-white"></i>
+                    </div>
+                    <div class="p-6">
+                        <h4 class="text-xl font-bold mb-2">Mindset de Réussite</h4>
+                        <p class="text-gray-600 mb-4">Développez l'état d'esprit des entrepreneurs à succès.</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-2xl font-bold text-purple-600">24,99€</span>
+                            <button onclick="addToCart('livre3', 'Mindset de Réussite', 24.99)" class="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 transition">
+                                Acheter
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Payment Methods Section -->
+    <section class="py-16 bg-gradient-to-br from-blue-50 to-purple-50">
+        <div class="container mx-auto px-4">
+            <h3 class="text-3xl font-bold text-center mb-12 text-gray-800" data-fr="Moyens de Paiement Sécurisés" data-en="Secure Payment Methods">Moyens de Paiement Sécurisés</h3>
+            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4 mb-8">
+                <div class="payment-method bg-white p-4 rounded-lg shadow-md text-center">
+                    <i class="fab fa-cc-visa text-3xl text-blue-600 mb-2"></i>
+                    <p class="text-sm font-semibold">Visa</p>
+                </div>
+                <div class="payment-method bg-white p-4 rounded-lg shadow-md text-center">
+                    <i class="fab fa-cc-mastercard text-3xl text-red-600 mb-2"></i>
+                    <p class="text-sm font-semibold">Mastercard</p>
+                </div>
+                <div class="payment-method bg-white p-4 rounded-lg shadow-md text-center">
+                    <i class="fab fa-cc-paypal text-3xl text-blue-500 mb-2"></i>
+                    <p class="text-sm font-semibold">PayPal</p>
+                </div>
+                <div class="payment-method bg-white p-4 rounded-lg shadow-md text-center">
+                    <i class="fab fa-cc-stripe text-3xl text-purple-600 mb-2"></i>
+                    <p class="text-sm font-semibold">Stripe</p>
+                </div>
+                <div class="payment-method bg-white p-4 rounded-lg shadow-md text-center">
+                    <i class="fab fa-apple-pay text-3xl text-gray-800 mb-2"></i>
+                    <p class="text-sm font-semibold">Apple Pay</p>
+                </div>
+                <div class="payment-method bg-white p-4 rounded-lg shadow-md text-center">
+                    <i class="fab fa-google-pay text-3xl text-green-600 mb-2"></i>
+                    <p class="text-sm font-semibold">Google Pay</p>
+                </div>
+            </div>
+            <div class="text-center">
+                <p class="text-gray-600 mb-4">🔒 Tous vos paiements sont sécurisés avec un cryptage SSL 256-bits</p>
+                <div class="flex justify-center space-x-4">
+                    <span class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm">✓ Paiement instantané</span>
+                    <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm">✓ Livraison mondiale</span>
+                    <span class="bg-purple-100 text-purple-800 px-3 py-1 rounded-full text-sm">✓ Support 24/7</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-16 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <h3 class="text-3xl font-bold text-center mb-12 text-gray-800">Contactez-nous</h3>
+            <div class="max-w-2xl mx-auto">
+                <form class="bg-white rounded-xl shadow-lg p-8">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        <input type="text" placeholder="Nom" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                        <input type="email" placeholder="Email" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                    </div>
+                    <input type="text" placeholder="Sujet" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent mb-6">
+                    <textarea placeholder="Message" rows="5" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent mb-6"></textarea>
+                    <button type="submit" class="w-full bg-purple-600 text-white py-3 rounded-lg hover:bg-purple-700 transition font-semibold">
+                        Envoyer le message
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <h4 class="text-xl font-bold mb-4">Kaëlion</h4>
+                    <p class="text-gray-400">Votre partenaire pour une vie meilleure et plus épanouie.</p>
+                </div>
+                <div>
+                    <h5 class="font-semibold mb-4">Liens rapides</h5>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#accueil" class="hover:text-white transition">Accueil</a></li>
+                        <li><a href="#produits" class="hover:text-white transition">Produits</a></li>
+                        <li><a href="#livres" class="hover:text-white transition">Livres</a></li>
+                        <li><a href="#contact" class="hover:text-white transition">Contact</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h5 class="font-semibold mb-4">Support</h5>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-white transition">FAQ</a></li>
+                        <li><a href="#" class="hover:text-white transition">Livraison</a></li>
+                        <li><a href="#" class="hover:text-white transition">Retours</a></li>
+                        <li><a href="#" class="hover:text-white transition">Garantie</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h5 class="font-semibold mb-4">Suivez-nous</h5>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-white transition"><i class="fab fa-facebook text-xl"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white transition"><i class="fab fa-instagram text-xl"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white transition"><i class="fab fa-twitter text-xl"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white transition"><i class="fab fa-youtube text-xl"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-400">
+                <p>&copy; 2024 Kaëlion. Tous droits réservés.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Cart Sidebar -->
+    <div id="cart-sidebar" class="fixed right-0 top-0 h-full w-96 bg-white shadow-2xl transform translate-x-full transition-transform duration-300 z-50">
+        <div class="p-6 border-b">
+            <div class="flex items-center justify-between">
+                <h3 class="text-xl font-bold">Panier</h3>
+                <button onclick="toggleCart()" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+        </div>
+        <div id="cart-items" class="flex-1 overflow-y-auto p-6">
+            <p class="text-gray-500 text-center">Votre panier est vide</p>
+        </div>
+        <div class="border-t p-6">
+            <div class="flex items-center justify-between mb-4">
+                <span class="text-lg font-semibold">Total:</span>
+                <span id="cart-total" class="text-xl font-bold text-purple-600">0,00€</span>
+            </div>
+            <button id="checkout-btn" class="w-full bg-purple-600 text-white py-3 rounded-lg hover:bg-purple-700 transition font-semibold disabled:opacity-50" disabled onclick="openCheckoutForm()">
+                Procéder au paiement
+            </button>
+        </div>
+    </div>
+
+    <!-- Cart Overlay -->
+    <div id="cart-overlay" class="fixed inset-0 bg-black bg-opacity-50 hidden z-40" onclick="toggleCart()"></div>
+
+    <script>
+        // Sample products data
+        const products = [
+            { 
+                id: 'p1', 
+                name: 'Complément Vitamine D3', 
+                price: 24.99, 
+                category: 'sante', 
+                image: 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=400',
+                description: 'Vitamine D3 de haute qualité pour renforcer votre système immunitaire.'
+            },
+            { 
+                id: 'p2', 
+                name: 'Protéine Whey Premium', 
+                price: 49.99, 
+                category: 'fitness', 
+                image: 'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400',
+                description: 'Protéine whey isolée de qualité supérieure pour optimiser votre récupération.'
+            },
+            { 
+                id: 'p3', 
+                name: 'Sérum Anti-âge', 
+                price: 89.99, 
+                category: 'beaute', 
+                image: 'https://images.unsplash.com/photo-1556228720-195a672e8a03?w=400',
+                description: 'Sérum concentré en actifs anti-âge pour une peau visiblement plus jeune.'
+            },
+            { 
+                id: 'p4', 
+                name: 'Huile Essentielle Lavande', 
+                price: 19.99, 
+                category: 'spiritualite', 
+                image: 'https://images.unsplash.com/photo-1596755389378-c31d21fd1273?w=400',
+                description: 'Huile essentielle de lavande pure pour favoriser la détente.'
+            }
+        ];
+
+        let cart = [];
+        let currentFilter = 'tous';
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            displayProducts(products);
+            updateCartDisplay();
+            initializeCharts();
+        });
+
+        // Display products
+        function displayProducts(productsToShow) {
+            const grid = document.getElementById('products-grid');
+            grid.innerHTML = '';
+
+            productsToShow.forEach(product => {
+                const productCard = `
+                    <div class="product-card bg-white rounded-xl shadow-lg overflow-hidden">
+                        <div class="h-48 overflow-hidden">
+                            <img src="${product.image}" alt="${product.name}" class="w-full h-full object-cover transition-transform duration-300 hover:scale-110">
+                        </div>
+                        <div class="p-6">
+                            <h4 class="text-lg font-bold mb-2">${product.name}</h4>
+                            <p class="text-gray-600 text-sm mb-4">${product.description}</p>
+                            <div class="flex items-center justify-between">
+                                <span class="text-xl font-bold text-purple-600">${product.price.toFixed(2)}€</span>
+                                <button onclick="addToCart('${product.id}', '${product.name}', ${product.price})" 
+                                        class="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 transition">
+                                    Ajouter
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                grid.innerHTML += productCard;
+            });
+        }
+
+        // Filter products
+        function filterProducts(category) {
+            currentFilter = category;
+            
+            // Update filter buttons
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active', 'bg-purple-600', 'text-white');
+                btn.classList.add('text-gray-600', 'hover:bg-gray-100');
+            });
+            
+            event.target.classList.add('active', 'bg-purple-600', 'text-white');
+            event.target.classList.remove('text-gray-600', 'hover:bg-gray-100');
+
+            // Filter and display products
+            const filteredProducts = category === 'tous' ? products : products.filter(p => p.category === category);
+            displayProducts(filteredProducts);
+        }
+
+        // Add to cart
+        function addToCart(id, name, price) {
+            const existingItem = cart.find(item => item.id === id);
+            
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({ id, name, price, quantity: 1 });
+            }
+            
+            updateCartDisplay();
+            showNotification(`${name} ajouté au panier!`);
+        }
+
+        // Update cart display
+        function updateCartDisplay() {
+            const cartCount = document.getElementById('cart-count');
+            const cartItems = document.getElementById('cart-items');
+            const cartTotal = document.getElementById('cart-total');
+            const checkoutBtn = document.getElementById('checkout-btn');
+            
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            
+            cartCount.textContent = totalItems;
+            cartTotal.textContent = `${totalPrice.toFixed(2)}€`;
+            
+            if (cart.length === 0) {
+                cartItems.innerHTML = '<p class="text-gray-500 text-center">Votre panier est vide</p>';
+                checkoutBtn.disabled = true;
+            } else {
+                cartItems.innerHTML = cart.map(item => `
+                    <div class="flex items-center justify-between py-3 border-b">
+                        <div class="flex-1">
+                            <h4 class="font-semibold">${item.name}</h4>
+                            <p class="text-gray-600">${item.price.toFixed(2)}€ x ${item.quantity}</p>
+                        </div>
+                        <button onclick="removeFromCart('${item.id}')" class="text-red-500 hover:text-red-700">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `).join('');
+                checkoutBtn.disabled = false;
+            }
+        }
+
+        // Remove from cart
+        function removeFromCart(id) {
+            cart = cart.filter(item => item.id !== id);
+            updateCartDisplay();
+        }
+
+        // Toggle cart
+        function toggleCart() {
+            const sidebar = document.getElementById('cart-sidebar');
+            const overlay = document.getElementById('cart-overlay');
+            
+            if (sidebar.classList.contains('translate-x-full')) {
+                sidebar.classList.remove('translate-x-full');
+                overlay.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            } else {
+                sidebar.classList.add('translate-x-full');
+                overlay.classList.add('hidden');
+                document.body.style.overflow = 'auto';
+            }
+        }
+
+        // Toggle mobile menu
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // Toggle admin panel
+        function toggleAdmin() {
+            const panel = document.getElementById('admin-panel');
+            panel.style.display = panel.style.display === 'block' ? 'none' : 'block';
+        }
+
+        // Scroll to section
+        function scrollToSection(sectionId) {
+            document.getElementById(sectionId).scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Show notification
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50 transform translate-x-full transition-transform duration-300';
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.classList.remove('translate-x-full');
+            }, 100);
+            
+            setTimeout(() => {
+                notification.classList.add('translate-x-full');
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+
+        // Initialize charts
+        function initializeCharts() {
+            // Sales Chart
+            const salesCtx = document.getElementById('salesChart').getContext('2d');
+            new Chart(salesCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'],
+                    datasets: [{
+                        label: 'Ventes (€)',
+                        data: [1200, 1900, 3000, 2500, 2200, 3200, 2847],
+                        borderColor: 'rgb(147, 51, 234)',
+                        backgroundColor: 'rgba(147, 51, 234, 0.1)',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+
+            // Forecast Chart
+            const forecastCtx = document.getElementById('forecastChart').getContext('2d');
+            new Chart(forecastCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Sem 1', 'Sem 2', 'Sem 3', 'Sem 4'],
+                    datasets: [{
+                        label: 'Prévisions (€)',
+                        data: [15000, 18000, 22000, 25000],
+                        backgroundColor: 'rgba(34, 197, 94, 0.8)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+
+        // Checkout function
+        function openCheckoutForm() {
+            alert('Fonctionnalité de paiement en cours de développement. Votre panier contient ' + cart.length + ' article(s).');
+        }
+
+        // Language change
+        function changeLanguage() {
+            // Language functionality would be implemented here
+            console.log('Language changed');
+        }
+
+        // Modal functions
+        function openModal(modalId) {
+            console.log('Opening modal:', modalId);
+        }
+
+        // Category details
+        function showCategoryDetails(category) {
+            alert(`Détails de la catégorie: ${category}`);
+        }
+
+        // Contact form
+        document.querySelector('#contact form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            showNotification('Message envoyé avec succès! Nous vous répondrons bientôt.');
+            this.reset();
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'971bf7feb0c041e2',t:'MTc1NTYzMDgxMi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
